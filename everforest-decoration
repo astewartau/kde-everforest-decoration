@@ -66,6 +66,10 @@ install() {
         plasma-apply-colorscheme BreezeDark >/dev/null
     fi
     plasma-apply-colorscheme EverforestGlass >/dev/null
+    # Like the colour scheme, switching to the theme in use does nothing.
+    if [[ $(read_key kdeglobals Icons Theme) == Papirus-Everforest ]]; then
+        /usr/lib/plasma-changeicons Papirus-Dark >/dev/null
+    fi
     /usr/lib/plasma-changeicons Papirus-Everforest >/dev/null
     qdbus6 org.kde.KWin /KWin reconfigure
     echo "Everforest on. Previous settings saved in $previous"
