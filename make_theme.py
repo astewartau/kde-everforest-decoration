@@ -26,7 +26,8 @@ ON_RED = "#2d353b"
 
 PAD = 24  # room for the shadow around the window
 TITLE = 36  # title bar height: 5 + 26px buttons + 5
-SIDE = 12  # frame margin at the sides and bottom; only the outer 1px shows
+SIDE = 12  # frame margin at the sides and bottom, wide enough for the corners
+BORDER = 4  # side and bottom borders: Aurorae's narrowest at the Normal border size
 RADIUS = 10  # top corners
 BUTTON = 26
 TILE = 8  # length of the stretched edge pieces
@@ -135,7 +136,7 @@ class Frame:
     def left(self):
         w, h = PAD + SIDE, TILE
         out = [box(w, h), self.shadow_rect(0, 0, PAD, h, self.fade(PAD, 0, 0, 0)),
-               f'<rect x="{PAD}" y="0" width="1" height="{h}" {self.fill()}/>']
+               f'<rect x="{PAD}" y="0" width="{BORDER}" height="{h}" {self.fill()}/>']
         if self.rim():
             out.append(f'<rect x="{PAD}" y="0" width="1" height="{h}" {self.rim()}/>')
         return w, h, out
@@ -149,7 +150,7 @@ class Frame:
                self.shadow_rect(0, SIDE, PAD, PAD, self.radial(PAD, SIDE, 0)),
                self.shadow_rect(0, 0, PAD, SIDE, self.fade(PAD, 0, 0, 0)),
                self.shadow_rect(PAD, SIDE, SIDE, PAD, self.fade(0, SIDE, 0, SIDE + PAD)),
-               f'<path d="M{PAD},0 H{PAD + 1} V{SIDE - 1} H{w} V{SIDE} H{PAD} Z" {self.fill()}/>']
+               f'<path d="M{PAD},0 H{PAD + BORDER} V{SIDE - BORDER} H{w} V{SIDE} H{PAD} Z" {self.fill()}/>']
         if self.rim():
             out.append(f'<path d="M{PAD},0 H{PAD + 1} V{SIDE - 1} H{w} V{SIDE} H{PAD} Z" {self.rim()}/>')
         return w, h, out
@@ -157,7 +158,7 @@ class Frame:
     def bottom(self):
         w, h = TILE, SIDE + PAD
         out = [box(w, h), self.shadow_rect(0, SIDE, w, PAD, self.fade(0, SIDE, 0, SIDE + PAD)),
-               f'<rect x="0" y="{SIDE - 1}" width="{w}" height="1" {self.fill()}/>']
+               f'<rect x="0" y="{SIDE - BORDER}" width="{w}" height="{BORDER}" {self.fill()}/>']
         if self.rim():
             out.append(f'<rect x="0" y="{SIDE - 1}" width="{w}" height="1" {self.rim()}/>')
         return w, h, out
@@ -270,9 +271,9 @@ UseTextShadow=false
 Shadow=true
 
 [Layout]
-BorderLeft=1
-BorderRight=1
-BorderBottom=1
+BorderLeft={BORDER}
+BorderRight={BORDER}
+BorderBottom={BORDER}
 BorderLeftMaximized=0
 BorderRightMaximized=0
 BorderBottomMaximized=0
