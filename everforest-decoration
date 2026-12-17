@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Install or remove the Everforest Aurorae window decoration for this user.
+#   ./everforest-decoration install     build the theme, switch KWin to it
+#   ./everforest-decoration uninstall   switch back to the previous decoration, remove the theme
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+theme_dir=${XDG_DATA_HOME:-$HOME/.local/share}/aurorae/themes/Everforest
+state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/kde-everforest-decoration
+previous=$state_dir/previous
+group=org.kde.kdecoration2
+
+read_key() { kreadconfig6 --file kwinrc --group "$group" --key "$1"; }
+write_key() {
+    if [[ -n $2 ]]; then
+        kwriteconfig6 --file kwinrc --group "$group" --key "$1" "$2"
+    else
+        kwriteconfig6 --file kwinrc --group "$group" --key "$1" --delete
+    fi
+}
+reconfigure() { qdbus6 org.kde.KWin /KWin reconfigure; }
+
+install() {
+    python3 "$here/make_theme.py" "$theme_dir"
+    mkdir -p "$state_dir"
+    local lib
+    lib=$(read_key library)
+    # Keep the decoration from before the first install, not our own.
+    if [[ $lib != org.kde.kwin.aurorae || $(read_key theme) != __aurorae__svg__Everforest ]]; then
+        printf 'library=%s\ntheme=%s\n' "$lib" "$(read_key theme)" >"$previous"
+    fi
+    write_key library org.kde.kwin.aurorae
+    write_key theme __aurorae__svg__Everforest
+    reconfigure
+    echo "Everforest decoration on. Previous decoration saved in $previous"
+}
+
+uninstall() {
+    local lib="" theme=""
+    if [[ -f $previous ]]; then
+        lib=$(sed -n 's/^library=//p' "$previous")
+        theme=$(sed -n 's/^theme=//p' "$previous")
+    fi
+    write_key library "$lib"
+    write_key theme "$theme"
+    reconfigure
+    rm -rf "$theme_dir"
+    rm -f "$previous"
+    rmdir "$state_dir" 2>/dev/null || true
+    echo "Back to ${lib:-the default decoration}${theme:+ ($theme)}."
+}
+
+case ${1:-} in
+    install) install ;;
+    uninstall) uninstall ;;
+    *) sed -n '2,4s/^# \{0,1\}//p' "$0"; exit 1 ;;
+esac
