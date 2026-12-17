@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install or remove the Everforest window decoration and app colours for this user.
+# Install or remove the Everforest window decoration, app colours and folder icons for this user.
 #   ./everforest-decoration install     build the theme, switch KWin, the colours and Darkly to it
 #   ./everforest-decoration uninstall   put back the previous settings, remove the theme
 set -euo pipefail
@@ -8,6 +8,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 theme_dir=$data/aurorae/themes/Everforest
 scheme_file=$data/color-schemes/EverforestGlass.colors
+icon_dir=$data/icons/Papirus-Everforest
 state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/kde-everforest-decoration
 previous=$state_dir/previous
 
@@ -38,6 +39,8 @@ install() {
     python3 "$here/make_theme.py" "$theme_dir"
     mkdir -p "$(dirname "$scheme_file")" "$state_dir"
     cp "$here/EverforestGlass.colors" "$scheme_file"
+    rm -rf "$icon_dir"
+    python3 "$here/make_icons.py" "$icon_dir"
 
     # Keep the settings from before the first install, not our own.
     if [[ ! -f $previous ]]; then
@@ -45,6 +48,7 @@ install() {
             echo "library=$(read_key kwinrc org.kde.kdecoration2 library)"
             echo "theme=$(read_key kwinrc org.kde.kdecoration2 theme)"
             echo "colorscheme=$(read_key kdeglobals General ColorScheme)"
+            echo "icons=$(read_key kdeglobals Icons Theme)"
             for kv in "${DARKLY[@]}"; do
                 echo "darkly.${kv%%=*}=$(read_key darklyrc Style "${kv%%=*}")"
             done
@@ -62,6 +66,7 @@ install() {
         plasma-apply-colorscheme BreezeDark >/dev/null
     fi
     plasma-apply-colorscheme EverforestGlass >/dev/null
+    /usr/lib/plasma-changeicons Papirus-Everforest >/dev/null
     qdbus6 org.kde.KWin /KWin reconfigure
     echo "Everforest on. Previous settings saved in $previous"
     echo "Restart apps (e.g. Dolphin) to see Darkly's new transparency."
@@ -77,12 +82,16 @@ uninstall() {
         local scheme
         scheme=$(saved colorscheme)
         [[ -n $scheme && $scheme != EverforestGlass ]] && plasma-apply-colorscheme "$scheme" >/dev/null
+        local icons
+        icons=$(saved icons)
+        [[ -n $icons && $icons != Papirus-Everforest ]] && /usr/lib/plasma-changeicons "$icons" >/dev/null
     else
         write_key kwinrc org.kde.kdecoration2 library ""
         write_key kwinrc org.kde.kdecoration2 theme ""
     fi
     qdbus6 org.kde.KWin /KWin reconfigure
     rm -rf "$theme_dir"
+    rm -rf "$icon_dir"
     rm -f "$scheme_file" "$previous"
     rmdir "$state_dir" 2>/dev/null || true
     echo "Previous decoration, colours and Darkly settings restored. Restart apps to see Darkly's."
