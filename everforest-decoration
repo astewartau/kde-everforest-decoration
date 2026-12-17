@@ -15,11 +15,11 @@ previous=$state_dir/previous
 # title bar's tint, so the two read as one sheet of glass.
 DARKLY=(
     TransparentDolphinView=true
-    DolphinViewOpacity=72
-    DolphinSidebarOpacity=58
-    ToolBarOpacity=62
-    MenuBarOpacity=62
-    TabBarOpacity=70
+    DolphinViewOpacity=82
+    DolphinSidebarOpacity=70
+    ToolBarOpacity=72
+    MenuBarOpacity=72
+    TabBarOpacity=78
     MenuOpacity=80
 )
 
@@ -56,6 +56,11 @@ install() {
     for kv in "${DARKLY[@]}"; do
         write_key darklyrc Style "${kv%%=*}" "${kv#*=}"
     done
+    # plasma-apply-colorscheme ignores the scheme already in use, so step off
+    # it first to pick up changes to the file.
+    if [[ $(read_key kdeglobals General ColorScheme) == EverforestGlass ]]; then
+        plasma-apply-colorscheme BreezeDark >/dev/null
+    fi
     plasma-apply-colorscheme EverforestGlass >/dev/null
     qdbus6 org.kde.KWin /KWin reconfigure
     echo "Everforest on. Previous settings saved in $previous"

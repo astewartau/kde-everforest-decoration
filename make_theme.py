@@ -34,10 +34,10 @@ TILE = 8  # length of the stretched edge pieces
 
 # (tint, tint alpha, rim alpha, shadow alpha) per frame.
 FRAMES = {
-    "decoration": (BG, 0.62, 0.14, 0.34),
-    "decoration-inactive": (BG_DIM, 0.55, 0.08, 0.22),
-    "decoration-maximized": (BG, 0.70, 0.0, 0.0),
-    "decoration-maximized-inactive": (BG_DIM, 0.62, 0.0, 0.0),
+    "decoration": (BG, 0.72, 0.14, 0.34),
+    "decoration-inactive": (BG_DIM, 0.66, 0.08, 0.22),
+    "decoration-maximized": (BG, 0.80, 0.0, 0.0),
+    "decoration-maximized-inactive": (BG_DIM, 0.72, 0.0, 0.0),
 }
 
 

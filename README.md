@@ -46,7 +46,7 @@ Aurorae draws a decoration from SVG frames: `decoration.svg` holds the window fr
 
 The frame's `mask` pieces cover the title bar and the 4px border. Aurorae hands that region to KWin as the area to blur behind the decoration, and both KWin's Blur and Better Blur DX honour it, so the decoration needs no window-class rules; the mask leaves out the window's contents, so translucent apps such as terminals are not blurred by it.
 
-Inside apps, the colour scheme sets every colour KDE and Qt apps draw with. Darkly paints the parts named in `DARKLY` with partial opacity and asks KWin to blur behind them. Apps paint their main content themselves, so only Dolphin's file view goes see-through; elsewhere the content stays solid. GTK apps follow their own theme, and Electron apps need patches such as signal-desktop-everforest.
+Inside apps, the colour scheme sets every colour KDE and Qt apps draw with. Darkly paints the parts named in `DARKLY` with partial opacity and asks KWin to blur behind them. The scheme's alternate-row and button colours are partly transparent too (the fourth number), so row stripes and column headers stay glass instead of solid bars; the button colour is picked to look the same as before on solid windows. Apps paint their main content themselves, so only Dolphin's file view goes see-through; elsewhere the content stays solid. GTK apps follow their own theme, and Electron apps need patches such as signal-desktop-everforest.
 
 ## Licence
 
