@@ -1,53 +1,86 @@
 #!/usr/bin/env bash
-# Install or remove the Everforest Aurorae window decoration for this user.
-#   ./everforest-decoration install     build the theme, switch KWin to it
-#   ./everforest-decoration uninstall   switch back to the previous decoration, remove the theme
+# Install or remove the Everforest window decoration and app colours for this user.
+#   ./everforest-decoration install     build the theme, switch KWin, the colours and Darkly to it
+#   ./everforest-decoration uninstall   put back the previous settings, remove the theme
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
-theme_dir=${XDG_DATA_HOME:-$HOME/.local/share}/aurorae/themes/Everforest
+data=${XDG_DATA_HOME:-$HOME/.local/share}
+theme_dir=$data/aurorae/themes/Everforest
+scheme_file=$data/color-schemes/EverforestGlass.colors
 state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/kde-everforest-decoration
 previous=$state_dir/previous
-group=org.kde.kdecoration2
 
-read_key() { kreadconfig6 --file kwinrc --group "$group" --key "$1"; }
+# Darkly's see-through areas, in percent opacity. The toolbar matches the
+# title bar's tint, so the two read as one sheet of glass.
+DARKLY=(
+    TransparentDolphinView=true
+    DolphinViewOpacity=72
+    DolphinSidebarOpacity=58
+    ToolBarOpacity=62
+    MenuBarOpacity=62
+    TabBarOpacity=70
+    MenuOpacity=80
+)
+
+# read_key/write_key <file> <group> <key> [value]; an empty value deletes the key.
+read_key() { kreadconfig6 --file "$1" --group "$2" --key "$3"; }
 write_key() {
-    if [[ -n $2 ]]; then
-        kwriteconfig6 --file kwinrc --group "$group" --key "$1" "$2"
+    if [[ -n ${4:-} ]]; then
+        kwriteconfig6 --file "$1" --group "$2" --key "$3" "$4"
     else
-        kwriteconfig6 --file kwinrc --group "$group" --key "$1" --delete
+        kwriteconfig6 --file "$1" --group "$2" --key "$3" --delete
     fi
 }
-reconfigure() { qdbus6 org.kde.KWin /KWin reconfigure; }
+saved() { sed -n "s/^$1=//p" "$previous"; }
 
 install() {
     python3 "$here/make_theme.py" "$theme_dir"
-    mkdir -p "$state_dir"
-    local lib
-    lib=$(read_key library)
-    # Keep the decoration from before the first install, not our own.
-    if [[ $lib != org.kde.kwin.aurorae || $(read_key theme) != __aurorae__svg__Everforest ]]; then
-        printf 'library=%s\ntheme=%s\n' "$lib" "$(read_key theme)" >"$previous"
+    mkdir -p "$(dirname "$scheme_file")" "$state_dir"
+    cp "$here/EverforestGlass.colors" "$scheme_file"
+
+    # Keep the settings from before the first install, not our own.
+    if [[ ! -f $previous ]]; then
+        {
+            echo "library=$(read_key kwinrc org.kde.kdecoration2 library)"
+            echo "theme=$(read_key kwinrc org.kde.kdecoration2 theme)"
+            echo "colorscheme=$(read_key kdeglobals General ColorScheme)"
+            for kv in "${DARKLY[@]}"; do
+                echo "darkly.${kv%%=*}=$(read_key darklyrc Style "${kv%%=*}")"
+            done
+        } >"$previous"
     fi
-    write_key library org.kde.kwin.aurorae
-    write_key theme __aurorae__svg__Everforest
-    reconfigure
-    echo "Everforest decoration on. Previous decoration saved in $previous"
+
+    write_key kwinrc org.kde.kdecoration2 library org.kde.kwin.aurorae
+    write_key kwinrc org.kde.kdecoration2 theme __aurorae__svg__Everforest
+    for kv in "${DARKLY[@]}"; do
+        write_key darklyrc Style "${kv%%=*}" "${kv#*=}"
+    done
+    plasma-apply-colorscheme EverforestGlass >/dev/null
+    qdbus6 org.kde.KWin /KWin reconfigure
+    echo "Everforest on. Previous settings saved in $previous"
+    echo "Restart apps (e.g. Dolphin) to see Darkly's new transparency."
 }
 
 uninstall() {
-    local lib="" theme=""
     if [[ -f $previous ]]; then
-        lib=$(sed -n 's/^library=//p' "$previous")
-        theme=$(sed -n 's/^theme=//p' "$previous")
+        write_key kwinrc org.kde.kdecoration2 library "$(saved library)"
+        write_key kwinrc org.kde.kdecoration2 theme "$(saved theme)"
+        for kv in "${DARKLY[@]}"; do
+            write_key darklyrc Style "${kv%%=*}" "$(saved "darkly.${kv%%=*}")"
+        done
+        local scheme
+        scheme=$(saved colorscheme)
+        [[ -n $scheme && $scheme != EverforestGlass ]] && plasma-apply-colorscheme "$scheme" >/dev/null
+    else
+        write_key kwinrc org.kde.kdecoration2 library ""
+        write_key kwinrc org.kde.kdecoration2 theme ""
     fi
-    write_key library "$lib"
-    write_key theme "$theme"
-    reconfigure
+    qdbus6 org.kde.KWin /KWin reconfigure
     rm -rf "$theme_dir"
-    rm -f "$previous"
+    rm -f "$scheme_file" "$previous"
     rmdir "$state_dir" 2>/dev/null || true
-    echo "Back to ${lib:-the default decoration}${theme:+ ($theme)}."
+    echo "Previous decoration, colours and Darkly settings restored. Restart apps to see Darkly's."
 }
 
 case ${1:-} in
