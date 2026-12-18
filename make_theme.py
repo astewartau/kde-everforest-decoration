@@ -196,7 +196,7 @@ def decoration_svg():
 
 
 # Icons on a 16px grid, drawn at 14px in the middle of the 26px button,
-# the same as the title bars of signal- and claude-desktop-everforest.
+# the same as the title bars of signal-desktop-themes and claude-desktop-themes.
 ICONS = {
     "close": "<path d='M4 4l8 8M12 4l-8 8'/>",
     "minimize": "<path d='M3 8h10'/>",

@@ -1,6 +1,6 @@
 # Everforest window decoration for KDE Plasma
 
-An [Everforest](https://github.com/sainnhe/everforest) window decoration (title bars and borders), app colours and icons for KDE Plasma 6, with frosted glass on Wayland. It gives every window the title bar that [signal-desktop-everforest](https://github.com/astewartau/signal-desktop-everforest) and [claude-desktop-everforest](https://github.com/astewartau/claude-desktop-everforest) draw for themselves.
+An [Everforest](https://github.com/sainnhe/everforest) window decoration (title bars and borders), app colours and icons for KDE Plasma 6, with frosted glass on Wayland. It gives every window the title bar that [signal-desktop-themes](https://github.com/astewartau/signal-desktop-themes) and [claude-desktop-themes](https://github.com/astewartau/claude-desktop-themes) draw for themselves.
 
 - **Glass title bar**: Everforest Dark Hard (`#272e33`), translucent, with KWin's blur behind it. Inactive windows take the dimmer `#1e2326`.
 - **Round buttons**: 26px circles with thin line icons; they brighten on hover, and close turns Everforest red (`#e67e80`) with a dark cross.
@@ -48,7 +48,7 @@ Aurorae draws a decoration from SVG frames: `decoration.svg` holds the window fr
 
 The frame's `mask` pieces cover the title bar and the 4px border. Aurorae hands that region to KWin as the area to blur behind the decoration, and both KWin's Blur and Better Blur DX honour it, so the decoration needs no window-class rules; the mask leaves out the window's contents, so translucent apps such as terminals are not blurred by it.
 
-Inside apps, the colour scheme sets every colour KDE and Qt apps draw with. Darkly paints the parts named in `DARKLY` with partial opacity and asks KWin to blur behind them. The scheme's alternate-row, button and selection colours are partly transparent too (the fourth number), so row stripes, column headers and highlighted items stay glass instead of solid bars; the button and selection colours are picked to look as before on solid windows. Dolphin's status chip uses the window colour, which has to stay solid. Apps paint their main content themselves, so only Dolphin's file view goes see-through; elsewhere the content stays solid. GTK apps follow their own theme, and Electron apps need patches such as signal-desktop-everforest.
+Inside apps, the colour scheme sets every colour KDE and Qt apps draw with. Darkly paints the parts named in `DARKLY` with partial opacity and asks KWin to blur behind them. The scheme's alternate-row, button and selection colours are partly transparent too (the fourth number), so row stripes, column headers and highlighted items stay glass instead of solid bars; the button and selection colours are picked to look as before on solid windows. Dolphin's status chip uses the window colour, which has to stay solid. Apps paint their main content themselves, so only Dolphin's file view goes see-through; elsewhere the content stays solid. GTK apps follow their own theme, and Electron apps need patches such as signal-desktop-themes.
 
 ## Licence
 

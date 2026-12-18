@@ -3,8 +3,8 @@
 
 Usage: make_icons.py <folder>
 
-Every colour in every icon is mapped, the way signal-desktop-everforest's
-recolour.py maps Signal's stylesheets:
+Every colour in every icon is mapped, the way signal-desktop-themes'
+engine/gen.py maps Signal's stylesheets:
 
 - Colours keep their lightness and take the hue of an Everforest accent,
   picked by hue band (`BANDS`), with their chroma capped at that accent's, so
